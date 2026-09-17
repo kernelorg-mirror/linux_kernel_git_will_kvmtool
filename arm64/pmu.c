@@ -200,8 +200,8 @@ static int find_pmu(struct kvm *kvm)
 
 	setsize = CPU_ALLOC_SIZE(NR_CPUS);
 
-	if (kvm->arch.vcpu_affinity_cpuset) {
-		affinity = kvm->arch.vcpu_affinity_cpuset;
+	if (kvm->vcpu_affinity) {
+		affinity = kvm->vcpu_affinity;
 	} else {
 		affinity = CPU_ALLOC(NR_CPUS);
 		if (!affinity)
@@ -224,7 +224,7 @@ static int find_pmu(struct kvm *kvm)
 
 out_free:
 	free(cpumask);
-	if (!kvm->arch.vcpu_affinity_cpuset)
+	if (!kvm->vcpu_affinity)
 		CPU_FREE(affinity);
 	return ret;
 }

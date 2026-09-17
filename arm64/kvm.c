@@ -11,7 +11,6 @@
 #include "asm/smccc.h"
 
 #include <linux/byteorder.h>
-#include <linux/cpumask.h>
 #include <linux/kernel.h>
 #include <linux/kvm.h>
 #include <linux/sizes.h>
@@ -443,39 +442,6 @@ bool kvm__load_firmware(struct kvm *kvm, const char *firmware_filename)
 int kvm__arch_setup_firmware(struct kvm *kvm)
 {
 	return 0;
-}
-
-int vcpu_affinity_parser(const struct option *opt, const char *arg, int unset)
-{
-	struct kvm *kvm = opt->ptr;
-	const char *cpulist = arg;
-	cpumask_t *cpumask;
-	size_t setsize;
-	int ret = 0;
-	int cpu;
-
-	kvm->cfg.arch.vcpu_affinity = cpulist;
-
-	cpumask = calloc(cpumask_size(), 1);
-	if (!cpumask)
-		die_perror("calloc");
-
-	ret = cpulist_parse(cpulist, cpumask);
-	if (ret)
-		goto out_free;
-
-	kvm->arch.vcpu_affinity_cpuset = CPU_ALLOC(NR_CPUS);
-	if (!kvm->arch.vcpu_affinity_cpuset)
-		die_perror("CPU_ALLOC");
-
-	setsize = CPU_ALLOC_SIZE(NR_CPUS);
-	CPU_ZERO_S(setsize, kvm->arch.vcpu_affinity_cpuset);
-	for_each_cpu(cpu, cpumask)
-		CPU_SET_S(cpu, setsize, kvm->arch.vcpu_affinity_cpuset);
-
-out_free:
-	free(cpumask);
-	return ret;
 }
 
 void kvm__arch_validate_cfg(struct kvm *kvm)

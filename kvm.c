@@ -182,6 +182,9 @@ int kvm__exit(struct kvm *kvm)
 		free(bank);
 	}
 
+	if (kvm->vcpu_affinity)
+		CPU_FREE(kvm->vcpu_affinity);
+
 	free(kvm);
 	return 0;
 }

@@ -206,3 +206,32 @@ void *mmap_guest_memfd(struct kvm *kvm, u64 size)
 
 	return addr;
 }
+
+int kvm_create_vcpu_thread(struct kvm *kvm, pthread_t *thread,
+			   void *(*start_routine)(void *), void *arg)
+{
+	pthread_attr_t attr;
+	cpu_set_t *affinity;
+	int ret;
+
+	pthread_attr_init(&attr);
+
+	affinity = kvm->vcpu_affinity;
+	if (affinity) {
+		ret = pthread_attr_setaffinity_np(&attr, sizeof(cpu_set_t), affinity);
+		if (ret) {
+			/* Set errno so the caller can call die_perror(). */
+			errno = ret;
+			/* kvmtool treats a negative return value as an error. */
+			return -ret;
+		}
+	}
+
+	ret = pthread_create(thread, &attr, start_routine, arg);
+	if (ret)
+		errno = ret;
+
+	pthread_attr_destroy(&attr);
+
+	return -ret;
+}

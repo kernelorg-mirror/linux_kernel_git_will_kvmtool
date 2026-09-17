@@ -5,7 +5,6 @@
 
 struct kvm_config_arch {
 	const char	*dump_dtb_filename;
-	const char	*vcpu_affinity;
 	unsigned int	force_cntfrq;
 	bool		aarch32_guest;
 	bool		has_pmuv3;
@@ -24,7 +23,6 @@ struct kvm_config_arch {
 };
 
 int irqchip_parser(const struct option *opt, const char *arg, int unset);
-int vcpu_affinity_parser(const struct option *opt, const char *arg, int unset);
 int sve_vl_parser(const struct option *opt, const char *arg, int unset);
 
 #define OPT_ARCH_RUN(pfx, cfg)							\
@@ -37,9 +35,6 @@ int sve_vl_parser(const struct option *opt, const char *arg, int unset);
 			" main thread, unless --vcpu-affinity is set"),		\
 	OPT_BOOLEAN('\0', "disable-mte", &(cfg)->mte_disabled,			\
 			"Disable Memory Tagging Extension"),			\
-	OPT_CALLBACK('\0', "vcpu-affinity", kvm, "cpulist",  			\
-			"Specify the CPU affinity that will apply to "		\
-			"all VCPUs", vcpu_affinity_parser, kvm),		\
 	OPT_U64('\0', "kaslr-seed", &(cfg)->kaslr_seed,				\
 			"Specify random seed for Kernel Address Space "		\
 			"Layout Randomization (KASLR)"),			\
