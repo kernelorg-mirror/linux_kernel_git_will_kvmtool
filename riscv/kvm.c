@@ -4,9 +4,11 @@
 #include "kvm/virtio-console.h"
 #include "kvm/fdt.h"
 
+#include <linux/byteorder.h>
 #include <linux/kernel.h>
 #include <linux/kvm.h>
 #include <linux/sizes.h>
+#include <asm/image.h>
 
 struct kvm_ext kvm_req_ext[] = {
 	{ DEFINE_KVM_EXT(KVM_CAP_ONE_REG) },
@@ -100,6 +102,22 @@ void kvm__arch_init(struct kvm *kvm)
 	riscv__irqchip_create(kvm);
 }
 
+/*
+ * The kernel's memory footprint, including BSS, is the image_size in the
+ * Image header, which may be larger than the file.
+ */
+static u64 kvm__arch_get_kernel_size(void *kernel, ssize_t file_size)
+{
+	struct riscv_image_header *hdr = kernel;
+
+	if ((size_t)file_size < sizeof(*hdr) ||
+	    (memcmp(&hdr->magic2, RISCV_IMAGE_MAGIC2, sizeof(hdr->magic2)) &&
+	     memcmp(&hdr->magic, RISCV_IMAGE_MAGIC, sizeof(hdr->magic))))
+		return file_size;
+
+	return max_t(u64, le64_to_cpu(hdr->image_size), file_size);
+}
+
 #define FDT_ALIGN	SZ_4M
 #define INITRD_ALIGN	8
 bool kvm__arch_load_kernel_image(struct kvm *kvm, int fd_kernel, int fd_initrd,
@@ -108,6 +126,7 @@ bool kvm__arch_load_kernel_image(struct kvm *kvm, int fd_kernel, int fd_initrd,
 	void *pos, *kernel_end, *limit;
 	unsigned long guest_addr, kernel_offset;
 	ssize_t file_size;
+	u64 kernel_size;
 
 	/*
 	 * Linux requires the initrd and dtb to be mapped inside lowmem,
@@ -132,9 +151,10 @@ bool kvm__arch_load_kernel_image(struct kvm *kvm, int fd_kernel, int fd_initrd,
 
 		die_perror("kernel read");
 	}
-	kernel_end = pos + file_size;
-	pr_debug("Loaded kernel to 0x%llx (%zd bytes)",
-		 kvm->arch.kern_guest_start, file_size);
+	kernel_size = kvm__arch_get_kernel_size(pos, file_size);
+	kernel_end = pos + kernel_size;
+	pr_debug("Loaded kernel to 0x%llx (%zd bytes, %llu in memory)",
+		 kvm->arch.kern_guest_start, file_size, kernel_size);
 
 	/* Place FDT just after kernel at FDT_ALIGN address */
 	pos = kernel_end + FDT_ALIGN;
