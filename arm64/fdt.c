@@ -131,7 +131,7 @@ static struct psci_fns psci_0_2_aarch64_fns = {
 static int setup_fdt(struct kvm *kvm)
 {
 	struct device_header *dev_hdr;
-	u8 staging_fdt[FDT_MAX_SIZE];
+	u8 staging_fdt[FDT_MAX_SIZE] __attribute__((aligned(8)));
 	u64 resv_mem_prop, mem_reg_prop[] = {
 		cpu_to_fdt64(kvm->arch.memory_guest_start),
 		cpu_to_fdt64(kvm->ram_size),

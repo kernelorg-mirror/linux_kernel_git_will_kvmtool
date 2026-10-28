@@ -296,7 +296,7 @@ static int setup_fdt(struct kvm *kvm)
 		"hcall-splpar\0hcall-bulk\0hcall-set-mode";
 	int 		i, j;
 	char 		cpu_name[30];
-	u8		staging_fdt[FDT_MAX_SIZE];
+	u8		staging_fdt[FDT_MAX_SIZE] __attribute__((aligned(8)));
 	struct cpu_info *cpu_info = find_cpu_info(kvm);
 	struct fdt_prop segment_page_sizes;
 	u32 segment_sizes_1T[] = {cpu_to_be32(0x1c), cpu_to_be32(0x28), 0xffffffff, 0xffffffff};
