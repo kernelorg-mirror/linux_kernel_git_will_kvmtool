@@ -24,6 +24,7 @@ CFLAGS	:=
 LD	:= $(CROSS_COMPILE)ld
 LDFLAGS	:=
 OBJCOPY	:= $(CROSS_COMPILE)objcopy
+NM	:= $(CROSS_COMPILE)nm
 
 FIND	:= find
 CSCOPE	:= cscope
@@ -538,7 +539,7 @@ x86/bios/bios-rom.o: x86/bios/bios-rom.S x86/bios/bios.bin x86/bios/bios-rom.h
 
 x86/bios/bios-rom.h: x86/bios/bios.bin.elf
 	$(E) "  NM      " $@
-	$(Q) cd x86/bios && sh gen-offsets.sh > bios-rom.h && cd ..
+	$(Q) cd x86/bios && NM="$(NM)" sh gen-offsets.sh > bios-rom.h && cd ..
 
 check: all
 	$(MAKE) -C tests
