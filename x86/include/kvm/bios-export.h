@@ -3,8 +3,8 @@
 
 struct kvm;
 
-extern char bios_rom[0];
-extern char bios_rom_end[0];
+extern char bios_rom[];
+extern char bios_rom_end[];
 
 #define bios_rom_size		(bios_rom_end - bios_rom)
 
