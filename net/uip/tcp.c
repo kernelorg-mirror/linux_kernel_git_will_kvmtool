@@ -83,7 +83,9 @@ static struct uip_tcp_socket *uip_tcp_socket_alloc(struct uip_tx_arg *arg, u32 s
 
 	pthread_cond_init(&sk->cond, NULL);
 
-	if (ntohl(dip) == arg->info->host_ip)
+	if (uip_is_dns_proxy(arg->info, dip, dport))
+		sk->addr.sin_addr.s_addr = htonl(arg->info->dns_proxy_ip);
+	else if (ntohl(dip) == arg->info->host_ip)
 		sk->addr.sin_addr.s_addr = inet_addr("127.0.0.1");
 
 	ret = connect(sk->fd, (struct sockaddr *)&sk->addr, sizeof(sk->addr));

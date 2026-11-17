@@ -57,9 +57,28 @@ int uip_dhcp_get_dns(struct uip_info *info)
 		else if (strncmp("nameserver", key, 10) == 0) {
 			if (!inet_aton(val, &addr))
 				continue;
+
+			if (n >= UIP_DHCP_MAX_DNS_SERVER_NR)
+				continue;
+
 			ip = ntohl(addr.s_addr);
-			if (n < UIP_DHCP_MAX_DNS_SERVER_NR)
-				info->dns_ip[n++] = ip;
+			/*
+			 * systemd-resolved on modern systems puts a loopback
+			 * address in /etc/resolv.conf. Applying the loopback to
+			 * the guest will result in broken guest DNS instead of
+			 * the intended behaviour of using the host's DNS.
+			 * Use the host as a DNS proxy instead.
+			 */
+			if ((ip >> 24) == IN_LOOPBACKNET) {
+				/* Keep the first loopback nameserver */
+				if (info->dns_proxy_ip)
+					continue;
+
+				info->dns_proxy_ip = ip;
+				ip = info->host_ip;
+			}
+
+			info->dns_ip[n++] = ip;
 			ret = 0;
 		}
 	}
@@ -208,4 +227,6 @@ void uip_dhcp_exit(struct uip_info *info)
 {
 	free(info->domain_name);
 	info->domain_name = NULL;
+	memset(info->dns_ip, 0, sizeof(info->dns_ip));
+	info->dns_proxy_ip = 0;
 }

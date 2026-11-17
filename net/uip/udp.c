@@ -69,6 +69,9 @@ static struct uip_udp_socket *uip_udp_socket_find(struct uip_tx_arg *arg, u32 si
 	sk->addr.sin_addr.s_addr = dip;
 	sk->addr.sin_port	 = dport;
 
+	if (uip_is_dns_proxy(arg->info, dip, dport))
+		sk->addr.sin_addr.s_addr = htonl(arg->info->dns_proxy_ip);
+
 	sk->sip			 = sip;
 	sk->dip			 = dip;
 	sk->sport		 = sport;

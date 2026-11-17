@@ -30,6 +30,8 @@
 #define UIP_TCP_FLAG_ACK	16
 #define UIP_TCP_FLAG_URG	32
 
+#define UIP_DNS_PORT		53
+
 #define UIP_BOOTP_VENDOR_SPECIFIC_LEN	64
 #define UIP_BOOTP_MAX_PAYLOAD_LEN	300
 #define UIP_DHCP_VENDOR_SPECIFIC_LEN	312
@@ -204,6 +206,7 @@ struct uip_info {
 	u32 guest_netmask;
 	u32 host_ip;
 	u32 dns_ip[UIP_DHCP_MAX_DNS_SERVER_NR];
+	u32 dns_proxy_ip;
 	char *domain_name;
 	u32 buf_nr;
 	u32 vnet_hdr_len;
@@ -332,6 +335,12 @@ static inline u32 uip_tcp_isn_alloc(void)
 static inline u16 uip_eth_hdrlen(struct uip_eth *eth)
 {
 	return sizeof(*eth);
+}
+
+static inline bool uip_is_dns_proxy(const struct uip_info *info, u32 dip, u16 dport)
+{
+	return info->dns_proxy_ip && dip == htonl(info->host_ip) &&
+		   dport == htons(UIP_DNS_PORT);
 }
 
 int uip_tx(struct iovec *iov, u16 out, struct uip_info *info);
