@@ -557,12 +557,12 @@ clean:
 	$(E) "  CLEAN"
 	$(Q) rm -f x86/bios/*.bin
 	$(Q) rm -f x86/bios/*.elf
-	$(Q) rm -f x86/bios/*.o
 	$(Q) rm -f x86/bios/bios-rom.h
 	$(Q) rm -f tests/boot/boot_test.iso
 	$(Q) rm -rf tests/boot/rootfs/
 	$(Q) rm -f $(DEPS) $(STATIC_DEPS) $(OBJS) $(OTHEROBJS) $(OBJS_DYNOPT) $(STATIC_OBJS) $(PROGRAM) $(PROGRAM_ALIAS) $(PROGRAM)-static $(GUEST_INIT) $(GUEST_PRE_INIT) $(GUEST_OBJS)
-	$(Q) rm -f guest/guest_init.c guest/guest_pre_init.c
+	$(Q) rm -f $(foreach d,. arm64 disk guest hw mips net/uip powerpc riscv ui util vfio virtio x86 x86/bios,$(d)/*.o $(d)/.*.d)
+	$(Q) rm -f guest/guest_init.c guest/guest_pre_init.c guest/init guest/pre_init
 	$(Q) rm -f cscope.*
 	$(Q) rm -f tags
 	$(Q) rm -f TAGS
