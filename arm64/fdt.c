@@ -67,6 +67,8 @@ static void generate_irq_prop(void *fdt, const u8 *irqs,
 {
 	unsigned int i;
 	u32 *irq_prop;
+	u32 type = gic__get_spi_fdt_type();
+	int spi_base = gic__get_spi_base();
 
 	if (!num_irqs)
 		return;
@@ -76,8 +78,8 @@ static void generate_irq_prop(void *fdt, const u8 *irqs,
 		die("Failed to allocate the interrupts property");
 
 	for (i = 0; i < num_irqs; i++) {
-		irq_prop[3 * i] = cpu_to_fdt32(GIC_FDT_IRQ_TYPE_SPI);
-		irq_prop[3 * i + 1] = cpu_to_fdt32(irqs[i] - GIC_SPI_IRQ_BASE);
+		irq_prop[3 * i] = cpu_to_fdt32(type);
+		irq_prop[3 * i + 1] = cpu_to_fdt32(irqs[i] - spi_base);
 		irq_prop[3 * i + 2] = cpu_to_fdt32(irq_types[i]);
 	}
 
