@@ -401,18 +401,6 @@ static void kernel_usage_with_options(void)
 		KVM_BINARY_NAME);
 }
 
-static long host_page_size(void)
-{
-	long page_size = sysconf(_SC_PAGE_SIZE);
-
-	if (page_size < 0) {
-		pr_warning("sysconf(_SC_PAGE_SIZE) failed");
-		return 0;
-	}
-
-	return page_size;
-}
-
 static long host_ram_nrpages(void)
 {
 	long nr_pages = sysconf(_SC_PHYS_PAGES);
@@ -427,7 +415,7 @@ static long host_ram_nrpages(void)
 
 static u64 host_ram_size(void)
 {
-	long page_size = host_page_size();
+	unsigned long page_size = host_page_size();
 	long nr_pages = host_ram_nrpages();
 
 	return (u64)nr_pages * page_size;

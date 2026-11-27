@@ -235,3 +235,18 @@ int kvm_create_vcpu_thread(struct kvm *kvm, pthread_t *thread,
 
 	return -ret;
 }
+
+unsigned long host_page_size(void)
+{
+	static long page_size;
+
+	if (!page_size) {
+		page_size = sysconf(_SC_PAGE_SIZE);
+		if (page_size < 0) {
+			pr_warning("sysconf(_SC_PAGE_SIZE) failed");
+			page_size = 0;
+		}
+	}
+
+	return page_size;
+}

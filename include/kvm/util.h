@@ -154,4 +154,10 @@ void *mmap_guest_memfd(struct kvm *kvm, u64 size);
 int kvm_create_vcpu_thread(struct kvm *kvm, pthread_t *thread,
 			   void *(*start_routine)(void *), void *arg);
 
+unsigned long host_page_size(void);
+
+#ifndef PAGE_SIZE
+#define PAGE_SIZE host_page_size()
+#endif
+
 #endif /* KVM__UTIL_H */

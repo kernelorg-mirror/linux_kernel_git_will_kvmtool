@@ -23,10 +23,6 @@
 #define HOME_DIR		getenv("HOME")
 #define KVM_BINARY_NAME		"lkvm"
 
-#ifndef PAGE_SIZE
-#define PAGE_SIZE (sysconf(_SC_PAGE_SIZE))
-#endif
-
 /*
  * We are reusing the existing DEVICE_BUS_MMIO and DEVICE_BUS_IOPORT constants
  * from kvm/devices.h to differentiate between registering an I/O port and an
