@@ -24,6 +24,8 @@ static u64 gic_msi_size = 0;
 static bool vgic_is_init = false;
 static int gic_spi_base = GIC_SPI_IRQ_BASE;
 static int gic_ppi_base = GIC_PPI_IRQ_BASE;
+static int gic_spi_fdt_type = GIC_FDT_IRQ_TYPE_SPI;
+static int gic_ppi_fdt_type = GIC_FDT_IRQ_TYPE_PPI;
 
 int gic__get_spi_base(void)
 {
@@ -33,6 +35,26 @@ int gic__get_spi_base(void)
 int gic__get_ppi_base(void)
 {
 	return gic_ppi_base;
+}
+
+int gic__get_spi_fdt_type(void)
+{
+	return gic_spi_fdt_type;
+}
+
+int gic__get_ppi_fdt_type(void)
+{
+	return gic_ppi_fdt_type;
+}
+
+int gic__encode_ppi_irq(enum irqchip_type type, int irq)
+{
+	switch (type) {
+	case IRQCHIP_GICV5:
+		return irq | (GICV5_IRQ_TYPE_PPI << GICV5_IRQ_TYPE_SHIFT);
+	default:
+		return irq;
+	}
 }
 
 struct kvm_irqfd_line {
@@ -242,18 +264,28 @@ static int gic__set_dist(enum irqchip_type type)
 
 static int gic__set_spi(enum irqchip_type type)
 {
+	int spi_base, fdt_type;
+	int err;
+
 	switch (type) {
 	case IRQCHIP_GICV5:
-		gic_spi_base = GICV5_SPI_IRQ_BASE;
+		spi_base = GICV5_SPI_IRQ_BASE;
+		fdt_type = GICV5_FDT_IRQ_TYPE_SPI;
 		break;
 	default:
-		gic_spi_base = GIC_SPI_IRQ_BASE;
+		spi_base = GIC_SPI_IRQ_BASE;
+		fdt_type = GIC_FDT_IRQ_TYPE_SPI;
 		break;
 	}
 
-	if (gic_spi_base == GICV5_SPI_IRQ_BASE)
-		return irq__init_irq_offset(gic_spi_base);
+	if (spi_base == GICV5_SPI_IRQ_BASE) {
+		err = irq__init_irq_offset(spi_base);
+		if (err)
+			return err;
+	}
 
+	gic_spi_base = spi_base;
+	gic_spi_fdt_type = fdt_type;
 	return 0;
 }
 
@@ -262,9 +294,11 @@ static int gic__set_ppi(enum irqchip_type type)
 	switch (type) {
 	case IRQCHIP_GICV5:
 		gic_ppi_base = GICV5_PPI_IRQ_BASE;
+		gic_ppi_fdt_type = GICV5_FDT_IRQ_TYPE_PPI;
 		break;
 	default:
 		gic_ppi_base = GIC_PPI_IRQ_BASE;
+		gic_ppi_fdt_type = GIC_FDT_IRQ_TYPE_PPI;
 		break;
 	}
 
